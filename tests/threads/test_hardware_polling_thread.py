@@ -53,7 +53,7 @@ def test_reads_work_and_put_event_on_queue(mock_read: Mock, mock_sleep: Mock, co
     sock = Mock()
     sock_lock = MagicMock(spec=RLock())
     queue = PriorityQueue[QueueItem]()
-    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception, pytest-raises-too-broad]
+    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception-or-base-exception, pytest-raises-too-broad]
         hardware_poll_thread(conf, queue, sock, sock_lock)
 
     mock_read.assert_has_calls(
@@ -132,7 +132,7 @@ def test_read_frame_sync_select_invalid_sets_invalid(
     sock = Mock()
     sock_lock = MagicMock(spec=RLock())
     queue = PriorityQueue[QueueItem]()
-    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception, pytest-raises-too-broad]
+    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception-or-base-exception, pytest-raises-too-broad]
         hardware_poll_thread(conf, queue, sock, sock_lock)
 
     assert sock_lock.__enter__.called
@@ -179,7 +179,7 @@ def test_period_mode_invalid_sets_unknown(
     sock = Mock()
     sock_lock = MagicMock(spec=RLock())
     queue = PriorityQueue[QueueItem]()
-    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception, pytest-raises-too-broad]
+    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception-or-base-exception, pytest-raises-too-broad]
         hardware_poll_thread(conf, queue, sock, sock_lock)
 
     assert sock_lock.__enter__.called
@@ -196,7 +196,7 @@ def test_read_throws_exception_logs(
     sock_lock = MagicMock(spec=RLock())
     queue = PriorityQueue[QueueItem]()
 
-    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception, pytest-raises-too-broad]
+    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception-or-base-exception, pytest-raises-too-broad]
         hardware_poll_thread(conf, queue, sock, sock_lock)
 
     assert "Error occurred when polling hardware: " in caplog.text
@@ -218,7 +218,7 @@ def test_many_comms_errors_in_a_row_cause_ip_to_be_resent(
 
     caplog.set_level(logging.DEBUG)
 
-    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception, pytest-raises-too-broad]
+    with pytest.raises(Exception):  # ruff:ignore[assert-raises-exception-or-base-exception, pytest-raises-too-broad]
         hardware_poll_thread(conf, queue, sock, sock_lock)
 
     assert "1 comms errors in a row while polling hardware" in caplog.text

@@ -52,7 +52,7 @@ from tests.conftest import (
 )
 
 
-def pause_or_resume_side_effect_set(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def pause_or_resume_side_effect_set(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     to_pause: bool,
     config: ControlConfig,
     data: Data,
@@ -326,7 +326,7 @@ def test_period_cannot_be_set_back_to_one_when_beginning_and_errors_then_error_p
     sock_lock = MagicMock(spec=RLock())
     done_event = Mock()
 
-    def _set_error(  # ruff: ignore [too-many-arguments, too-many-positional-arguments]
+    def _set_error(  # ruff: ignore [too-many-parameters, too-many-positional-parameters]
         value: int,
         config: ControlConfig,
         data: Data,

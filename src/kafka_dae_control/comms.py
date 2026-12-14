@@ -35,7 +35,7 @@ SLEEP_AFTER_WRITE_S = 0.1
 type VerifyFunc = Callable[[int], bool]
 
 
-def write_OR_then_verify(  # ruff:ignore[too-many-arguments, invalid-function-name]
+def write_OR_then_verify(  # ruff:ignore[too-many-parameters, non-lowercase-function-name]
     config: ControlConfig,
     sock: socket.SocketType,
     *,
@@ -76,7 +76,7 @@ def write_OR_then_verify(  # ruff:ignore[too-many-arguments, invalid-function-na
     )
 
 
-def write_AND_INV_then_verify(  # ruff:ignore[too-many-arguments, invalid-function-name]
+def write_AND_INV_then_verify(  # ruff:ignore[too-many-parameters, non-lowercase-function-name]
     config: ControlConfig,
     sock: socket.SocketType,
     *,
@@ -125,7 +125,7 @@ def write_AND_INV_then_verify(  # ruff:ignore[too-many-arguments, invalid-functi
     )
 
 
-def write_verify(  # ruff:ignore[too-many-arguments]
+def write_verify(  # ruff:ignore[too-many-parameters]
     config: ControlConfig,
     sock: socket.SocketType,
     *,
@@ -175,7 +175,7 @@ def write_verify(  # ruff:ignore[too-many-arguments]
     )
 
 
-def write(  # ruff:ignore[too-many-arguments]
+def write(  # ruff:ignore[too-many-parameters]
     sock: socket.SocketType,
     host: ipaddress.IPv4Address,
     *,
