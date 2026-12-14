@@ -125,7 +125,7 @@ class SCBInterface(UDPInterface):
                     value_after_side_effect,
                     data,
                 )
-                reg.value = reg.side_effect(value_after_side_effect)
+                reg.value = value_after_side_effect
             else:
                 self.log.debug("setting %s to %s", addr, data)  # pyright: ignore
                 reg.value = data[0]
