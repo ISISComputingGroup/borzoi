@@ -165,3 +165,4 @@ _build/
 
 src/kafka_dae_control/version.py
 state.json
+state.sim.json

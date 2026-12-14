@@ -26,8 +26,13 @@ vetoes_topic = "TESTMACHINE_vetoConfig"
 # Local IP to send to the streaming board so it responds thereafter
 local_ip = "192.168.1.17"
 
-# file to save state to
+# Real hardware
+simulation = false
 state_file = "state.json"
+
+# Simulation
+# simulation = true
+# state_file = "state.sim.json"
 
 # Resend IP address to streaming control board after this many comms failures in a row
 resend_ip_after_connection_failures = 10

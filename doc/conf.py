@@ -39,6 +39,7 @@ nitpick_ignore_regex = [
     ("py:class", r"^numpy.uint8"),
     ("py:class", r"^numpy.ndarray"),
     ("py:class", r"^numpy.dtype"),
+    ("py:class", r"^lewis\..*"),
     ("py:class", r"^numpy._typing._array_like.NDArray"),
     ("py:class", r"^annotated_types\..*"),
     ("py:class", r"^FieldInfo$"),
