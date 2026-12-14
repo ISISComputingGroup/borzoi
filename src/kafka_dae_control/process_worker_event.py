@@ -240,7 +240,9 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
                 sock_lock=sock_lock,
                 done_event=EventWithError(),
             )
-
+        logger.debug(
+            "Hardware Boot Time: %s, Data File Boot Time", hardware_boot_time, data.latest_boot_time
+        )
         if 0 < hardware_boot_time != data.latest_boot_time:
             data.latest_boot_time = hardware_boot_time
             save_file(data, state_file=config.state_file)
