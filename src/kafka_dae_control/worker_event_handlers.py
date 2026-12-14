@@ -645,7 +645,7 @@ def set_running_state(
     sock_lock: threading.RLock,
     done_event: EventWithError,
 ) -> None:
-    """Sets the state as Running on the hardware.
+    """Set the state as Running on the hardware.
 
     Args:
         config: The program's configuration.
