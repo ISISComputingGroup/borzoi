@@ -79,7 +79,7 @@ def delivery_report_set_error_or_done(
         done_event.set()
 
 
-def handle_begin(  # ruff:ignore[too-many-parameters, too-many-statements, too-many-positional-parameters]
+def handle_begin(  # ruff:ignore[too-many-arguments, too-many-statements, too-many-positional-arguments]
     config: ControlConfig,
     data: Data,
     producer: Producer,
@@ -221,7 +221,7 @@ def handle_begin(  # ruff:ignore[too-many-parameters, too-many-statements, too-m
         return
 
 
-def handle_end(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def handle_end(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     config: ControlConfig,
     data: Data,
     producer: Producer,
@@ -309,7 +309,7 @@ def handle_end(  # ruff:ignore[too-many-parameters, too-many-positional-paramete
         return
 
 
-def handle_frame_sync_sp_change(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def handle_frame_sync_sp_change(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: FrameSyncSelect,
     config: ControlConfig,
     data: Data,
@@ -346,7 +346,7 @@ def handle_frame_sync_sp_change(  # ruff:ignore[too-many-parameters, too-many-po
     done_event.set()
 
 
-def set_num_periods(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def set_num_periods(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: int,
     config: ControlConfig,
     data: Data,
@@ -384,7 +384,7 @@ def set_num_periods(  # ruff:ignore[too-many-parameters, too-many-positional-par
     done_event.set()
 
 
-def set_current_period(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def set_current_period(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: int,
     config: ControlConfig,
     data: Data,
@@ -421,7 +421,7 @@ def set_current_period(  # ruff:ignore[too-many-parameters, too-many-positional-
     done_event.set()
 
 
-def set_period_mode(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def set_period_mode(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: PeriodMode,
     config: ControlConfig,
     data: Data,
@@ -458,7 +458,7 @@ def set_period_mode(  # ruff:ignore[too-many-parameters, too-many-positional-par
     done_event.set()
 
 
-def handle_vetoes_change(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def handle_vetoes_change(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: npt.NDArray[np.uint8],
     config: ControlConfig,
     data: Data,
@@ -536,7 +536,7 @@ def _update_software_veto_bit(
         )
 
 
-def handle_pause_or_resume(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def handle_pause_or_resume(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: bool,
     config: ControlConfig,
     data: Data,
@@ -602,7 +602,7 @@ def handle_run_control_update(
         return
 
 
-def handle_frame_sync_delay_setpoint_change(  # ruff:ignore[too-many-parameters, too-many-positional-parameters]
+def handle_frame_sync_delay_setpoint_change(  # ruff:ignore[too-many-arguments, too-many-positional-arguments]
     value: int,
     config: ControlConfig,
     data: Data,
@@ -645,7 +645,7 @@ def set_running_state(
     sock_lock: threading.RLock,
     done_event: EventWithError,
 ) -> None:
-    """Sets the running state on the hardware.
+    """Set the current period number on the hardware.
 
     Args:
         config: The program's configuration.

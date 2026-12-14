@@ -55,7 +55,7 @@ from kafka_dae_control.worker_event_types import (
 logger = logging.getLogger(__name__)
 
 
-def process_worker_event(  # ruff:ignore[too-many-positional-parameters, too-many-statements, too-many-parameters, too-many-branches]
+def process_worker_event(  # ruff:ignore[too-many-positional-arguments, too-many-statements, too-many-arguments, too-many-branches]
     queue: PriorityQueue[QueueItem],
     worker_event: WorkerEvent,
     config: ControlConfig,
@@ -155,7 +155,7 @@ def process_worker_event(  # ruff:ignore[too-many-positional-parameters, too-man
         logger.exception("Unhandled exception in handler thread: ")
 
 
-def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-parameters, too-many-parameters]
+def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, too-many-arguments]
     config: ControlConfig,
     data: Data,
     producer: Producer,

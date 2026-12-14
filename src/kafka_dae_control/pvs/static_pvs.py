@@ -179,7 +179,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to begin: {e}")
 
         @self.begin_run.put  # pragma: no cover
@@ -191,7 +191,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to begin: {e}")
 
         @self.end.put  # pragma: no cover
@@ -203,7 +203,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to end: {e}")
 
         @self.abort.put
@@ -215,7 +215,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0)
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to abort: {e}")
 
         @self.cancel_abort.put
@@ -227,7 +227,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0)
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to cancel abort: {e}")
 
         @self.frame_sync_select_sp.put
@@ -245,7 +245,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(value, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to set frame_sync_select_sp: {e}")
 
         @self.vetoes.put
@@ -258,7 +258,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(value, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to set soft_vetoes: {e}")
 
         @self.num_periods_sp.put
@@ -282,7 +282,7 @@ class StaticPVs:
                 try:
                     evp.wait()
                     self.period_sp.post(1, timestamp=time.time())
-                except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+                except Exception as e:  # ruff:ignore[blind-except]
                     op.done(error=f"Failed to set period_sp: {e}")
 
             ev = EventWithError()
@@ -294,7 +294,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(value, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to set num_periods_sp: {e}")
 
         @self.period_sp.put
@@ -318,7 +318,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(value, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to set period_sp: {e}")
 
         @self.period_type_sp.put
@@ -340,7 +340,7 @@ class StaticPVs:
                 try:
                     evp.wait()
                     self.period_sp.post(1, timestamp=time.time())
-                except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+                except Exception as e:  # ruff:ignore[blind-except]
                     op.done(error=f"Failed to set period_sp: {e}")
 
             ev = EventWithError()
@@ -354,7 +354,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(value, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to set period_type_sp: {e}")
 
         @self.pause.put
@@ -372,7 +372,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to pause: {e}")
 
         @self.resume.put
@@ -390,7 +390,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(0, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to resume: {e}")
 
         @self.detector_spectrum_mapping.put
@@ -412,7 +412,7 @@ class StaticPVs:
                 msg = f"Failed to validate new detector spectrum mapping: {e}"
                 logger.error(msg)
                 op.done(error=msg)
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 msg = f"Failed to set detector spectrum mapping: {e}"
                 logger.error(msg)
                 op.done(error=msg)
@@ -450,7 +450,7 @@ class StaticPVs:
                 ev.wait()
                 pv.post(value, timestamp=time.time())
                 op.done()
-            except Exception as e:  # ruff:ignore[catch-exception-or-base-exception]
+            except Exception as e:  # ruff:ignore[blind-except]
                 op.done(error=f"Failed to set frame sync delay: {e}")
 
     def update_all(self, data: Data) -> None:
