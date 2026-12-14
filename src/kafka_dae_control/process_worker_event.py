@@ -101,9 +101,6 @@ def process_worker_event(  # ruff:ignore[too-many-positional-arguments, too-many
                     data.run_end_gps_time_rbv = gps_words_to_nanoseconds_since_epoch(
                         value.run_end_gps_time_msb, value.run_end_gps_time_lsb
                     )
-                    data.latest_boot_time = gps_words_to_nanoseconds_since_epoch(
-                        value.latest_boot_time_msb, value.latest_boot_time_lsb
-                    )
 
             case HardwareUpdateFailedEvent():
                 data.last_hardware_update_ok = False
@@ -243,5 +240,9 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
                 sock_lock=sock_lock,
                 done_event=EventWithError(),
             )
-        data.latest_boot_time = hardware_boot_time
+
+        if hardware_boot_time > 0:
+            if data.latest_boot_time != hardware_boot_time:
+                data.latest_boot_time = hardware_boot_time
+                save_file(data, state_file=config.state_file)
     return reset
