@@ -4,8 +4,8 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from lewis.adapters.stream import Cmd
 from lewis.adapters.udp import UDPInterface
+from lewis.adapters.utils import Cmd
 from lewis.core.logging import has_log
 from lewis.core.simulation import Simulation
 from lewis.devices import Device
@@ -49,7 +49,7 @@ class SCBDevice(Device):
 class SCBInterface(UDPInterface):
     """Stream interface for the streaming control board."""
 
-    commands = {  # ruff: ignore [mutable-class-default]
+    commands = [  # ruff: ignore [mutable-class-default][
         Cmd(
             "read",
             pattern=r"(?s)\A(.{4})(.{2})\Z",
@@ -62,7 +62,7 @@ class SCBInterface(UDPInterface):
             return_mapping=None,
             argument_mappings=(_be_int, _be_int, _be_words),
         ),
-    }
+    ]
 
     def read(self, addr: int, block_size: int) -> bytes | None:
         """Read a register value.
