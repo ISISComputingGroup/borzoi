@@ -102,14 +102,3 @@ def test_format_timestamp() -> None:
     expected = "Mon 01-Jan-2024 00:00:00.000000123"
 
     assert result == expected
-
-
-# def test_something() -> None:
-#    """Test both words being 0 or null resolves to 0."""
-#    result_ns = format_timestamp(gps_words_to_nanoseconds_since_epoch(602179, 0))
-#    assert result_ns == 0
-
-#    word1 = 0
-#    word2 = 0
-#    result_ns = gps_words_to_nanoseconds_since_epoch(word1, word2)
-#    assert result_ns == 0
