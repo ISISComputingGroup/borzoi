@@ -16,7 +16,7 @@ FRAME_SYNC_SEL = "frame_sync_select"
 FRAME_SYNC_DELAY = "frame_sync_delay"
 PERIOD_MODE = "period_mode"
 CURRENT_PERIOD = "current_period"
-MAX_NUM_PERIODS = "max_num_periods"
+MAX_NUM_PERIODS = "num_periods_rbv"
 
 logger = logging.getLogger(__name__)
 
