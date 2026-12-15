@@ -620,7 +620,7 @@ def test_when_hw_boot_time_resets_but_not_running_running_state_not_changed(
     assert mock_handle_vetoes_change.called
     mock_set_running_state.assert_not_called()
     assert mock_save_file.called
-    assert data.running == False
+    assert not data.running
     assert data.latest_boot_time == gps_words_to_nanoseconds_since_epoch(
         1001100110011001, 1001100110011001
     )
