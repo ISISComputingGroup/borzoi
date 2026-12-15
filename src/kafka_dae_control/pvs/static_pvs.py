@@ -514,7 +514,7 @@ def static_pv_provider(
     static_provider.add(f"{pv_prefix}VETO:NAMES", static_pvs.veto_names_array)
     static_provider.add(f"{pv_prefix}VETO:SP", static_pvs.vetoes)
     static_provider.add(f"{pv_prefix}VETO:HARD", static_pvs.hard_vetoes_rbv)
-    static_provider.add(f"{pv_prefix}NUMPERIODS:MAX", static_pvs.num_periods_sp)
+    static_provider.add(f"{pv_prefix}NUMPERIODS:MAX", static_pvs.num_periods_rbv)
     static_provider.add(f"{pv_prefix}NUMPERIODS:SP", static_pvs.num_periods_sp)
     static_provider.add(f"{pv_prefix}NUMPERIODS", static_pvs.num_periods_rbv)
     static_provider.add(f"{pv_prefix}PERIOD", static_pvs.period_rbv)
