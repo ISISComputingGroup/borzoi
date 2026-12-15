@@ -21,6 +21,7 @@ def test_save_restore_takes_data_and_saves_relevant_fields():
         ),
         latest_boot_time=10011001,
         num_periods_rbv=3,
+        current_period_rbv=2,
     )
 
     m = MagicMock(spec=Path)
@@ -77,7 +78,7 @@ def test_save_restore_takes_data_and_saves_relevant_fields():
         "frame_sync_delay": 0,
         "period_mode": -1,
         "num_periods_rbv": 3,
-        "current_period": 1,
+        "current_period_rbv": 2,
         "running": False,
     }
 
@@ -92,6 +93,7 @@ def test_save_restore_loads_data_then_can_be_used_for_constructing_dataclass():
           "run_number": 1,
           "running": false,
           "num_periods_rbv": 3,
+          "current_period_rbv":2,
           "vetoes": [0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1],
           "detector_spectrum_mapping": [{"det": 101, "spec": 1}, {"det": 102, "spec": 2}]
         }"""
@@ -142,6 +144,7 @@ def test_save_restore_loads_data_then_can_be_used_for_constructing_dataclass():
         {"det": 102, "spec": 2},
     ]
     assert d.num_periods_rbv == 3
+    assert d.current_period_rbv == 2
 
 
 def test_save_restore_file_not_found_defaults_correct():

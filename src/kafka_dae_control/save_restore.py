@@ -15,7 +15,7 @@ LATEST_BOOT_TIME = "latest_boot_time"
 FRAME_SYNC_SEL = "frame_sync_select"
 FRAME_SYNC_DELAY = "frame_sync_delay"
 PERIOD_MODE = "period_mode"
-CURRENT_PERIOD = "current_period"
+CURRENT_PERIOD = "current_period_rbv"
 MAX_NUM_PERIODS = "num_periods_rbv"
 
 logger = logging.getLogger(__name__)
