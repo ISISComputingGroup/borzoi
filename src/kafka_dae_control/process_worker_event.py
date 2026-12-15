@@ -85,7 +85,10 @@ def process_worker_event(  # ruff:ignore[too-many-positional-arguments, too-many
             case HardwareUpdateEvent(value=value):
                 # Check if there is a reboot of the hardware and if needed, reset
                 # h/w with the values stored in the save file
-                reset = check_reboot_resend_settings(config, data, producer, sock, sock_lock, value)
+                with sock_lock:
+                    reset = check_reboot_resend_settings(
+                        config, data, producer, sock, sock_lock, value
+                    )
                 if not reset:
                     data.running = value.hw_running
                     data.frame_sync_select_rbv = value.frame_sync_select
@@ -176,11 +179,17 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
     hardware_boot_time = gps_words_to_nanoseconds_since_epoch(
         value.latest_boot_time_msb, value.latest_boot_time_lsb
     )
+    logger.debug(
+        "Hardware Boot Time: %s, Data File Boot Time: %s",
+        hardware_boot_time,
+        data.latest_boot_time,
+    )
     reset = False
     if data.latest_boot_time != 0 and (
         hardware_boot_time == 0 or (hardware_boot_time not in {0, data.latest_boot_time})
     ):
         reset = True
+        logger.debug("Hardware reset required")
         if data.latest_boot_time > hardware_boot_time:
             logger.warning("Boot time seems to have gone backwards. Restoring from saved values.")
 
@@ -240,11 +249,7 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
                 sock_lock=sock_lock,
                 done_event=EventWithError(),
             )
-    logger.debug(
-        "Hardware Boot Time: %s, Data File Boot Time: %s",
-        hardware_boot_time,
-        data.latest_boot_time,
-    )
+
     if 0 < hardware_boot_time != data.latest_boot_time:
         data.latest_boot_time = hardware_boot_time
         save_file(data, state_file=config.state_file)
