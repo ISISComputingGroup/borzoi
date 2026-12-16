@@ -168,6 +168,7 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
     This checks whether the h/w booted and then resets the saved values back onto the hardware.
 
     Args:
+
         config: the program's configuration options
         data: the data class containing the program's state
         producer: the Kafka producer
