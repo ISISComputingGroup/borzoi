@@ -58,5 +58,9 @@ valid_xml_str = """<?xml version="1.0" ?>
       <node absolute_id="vxiscb_supermusr_iconnect.udp_core.udp_core_control_0_dst_ip_addr" absolute_offset="10000024" address="0x00000024" description="UDP Destination(NIC) IP Address" hw_rst="0xC0A8017D" id="udp_core_control_0_dst_ip_addr" mask="0xFFFFFFFF" permission="rw" size="1"/>
       <node absolute_id="vxiscb_supermusr_iconnect.udp_core.udp_core_control_0_src_ip_addr" absolute_offset="10000028" address="0x00000028" description="UDP Source(Board) IP Address" hw_rst="0xC0A80103" id="udp_core_control_0_src_ip_addr" mask="0xFFFFFFFF" permission="rw" size="1"/>
    </node>
+   <node absolute_id="vxiscb_sp_streaming_iconnect.firmware_number" absolute_offset="00002000" address="0x00002000" byte_size="64" id="firmware_number" link_done="firmware_number_memory_map_output.xml">
+      <node absolute_id="vxiscb_sp_streaming_iconnect.firmware_number.boot_time_msb" absolute_offset="00002004" address="0x00000004" description="First GPS time that was recorded after a restart of board (MSB)" hw_rst="0x00000000" id="boot_time_msb" mask="0xFFFFFFFF" permission="r" size="1"/>
+      <node absolute_id="vxiscb_sp_streaming_iconnect.firmware_number.boot_time_lsb" absolute_offset="00002008" address="0x00000008" description="First GPS time that was recorded after a restart of board (LSB)" hw_rst="0x00000000" id="boot_time_lsb" mask="0xFFFFFFFF" permission="r" size="1"/>
+    </node>
 </node>
 """  # ruff:ignore[line-too-long, ambiguous-unicode-character-string]

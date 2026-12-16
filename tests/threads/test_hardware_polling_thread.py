@@ -18,6 +18,8 @@ from kafka_dae_control.threads.hardware_polling_thread import hardware_poll_thre
 from kafka_dae_control.worker_event_types import HardwareUpdate, SetIPEvent
 from tests.conftest import (
     FRAME_SYNC_DELAY_ADDRESS,
+    LATEST_BOOT_TIME_LSB,
+    LATEST_BOOT_TIME_MSB,
     PERIOD_COMP_CURRENT_ADDRESS,
     PERIOD_CONTROL_ADDRESS,
     PERIOD_NUMBER_LIMIT_ADDRESS,
@@ -42,6 +44,8 @@ from tests.conftest import (
         404621312,
         0,
         404619264,
+        0,
+        10011001,
         0,
     ],
 )
@@ -80,6 +84,8 @@ def test_reads_work_and_put_event_on_queue(mock_read: Mock, mock_sleep: Mock, co
             call(sock, conf.board_ip, address=RUN_END_GPS_TIME_MSB, port=conf.read_port),
             call(sock, conf.board_ip, address=RUN_START_GPS_TIME_LSB, port=conf.read_port),
             call(sock, conf.board_ip, address=RUN_END_GPS_TIME_LSB, port=conf.read_port),
+            call(sock, conf.board_ip, address=LATEST_BOOT_TIME_MSB, port=conf.read_port),
+            call(sock, conf.board_ip, address=LATEST_BOOT_TIME_LSB, port=conf.read_port),
         ]
     )
     assert sock_lock.__enter__.called
@@ -96,6 +102,8 @@ def test_reads_work_and_put_event_on_queue(mock_read: Mock, mock_sleep: Mock, co
         run_end_gps_time_msb=0,
         run_start_gps_time_lsb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
         run_end_gps_time_lsb=0,
+        latest_boot_time_msb=10011001,
+        latest_boot_time_lsb=0,
     )
 
 
@@ -113,6 +121,8 @@ def test_reads_work_and_put_event_on_queue(mock_read: Mock, mock_sleep: Mock, co
         404621312,
         0,
         404619264,
+        0,
+        10011001,
         0,
     ],
 )
@@ -139,6 +149,8 @@ def test_read_frame_sync_select_invalid_sets_invalid(
         run_end_gps_time_msb=0,
         run_start_gps_time_lsb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
         run_end_gps_time_lsb=0,
+        latest_boot_time_msb=10011001,
+        latest_boot_time_lsb=0,
     )
 
 
@@ -156,6 +168,8 @@ def test_read_frame_sync_select_invalid_sets_invalid(
         0,
         0,
         0,
+        0,
+        10011001,
         0,
     ],
 )

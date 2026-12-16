@@ -107,3 +107,7 @@ These PVs are in units of nanoseconds and calculated from the most and least sig
 This is an `NTTable` PV which holds an array of detector(`det`)-spectrum(`spec`) mapping pairs. See {external+ibex_developers_manual:doc}`here <specific_iocs/dae/DAE-PVs>` for more information on this. It is designed to be used by clients, such as `genie`, to set the detector-spectrum mapping for an instrument. 
 
 An example of how to set this via `pvput` would be `pvput <prefix>:KDAECTRL:DETSPECMAP '{"value":{"det":[101,201,301],"spec":[1,2,3]}}'`
+
+## `LATEST_BOOT_TIME` 
+
+This PV stores the last boot time of the streaming control board, in nanoseconds since the UNIX epoch.

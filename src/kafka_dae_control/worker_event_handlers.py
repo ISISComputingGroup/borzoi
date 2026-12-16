@@ -637,3 +637,37 @@ def handle_frame_sync_delay_setpoint_change(  # ruff:ignore[too-many-arguments, 
         return
     data.frame_sync_delay_sp = value
     done_event.set()
+
+
+def set_running_state(
+    config: ControlConfig,
+    sock: socket.SocketType,
+    sock_lock: threading.RLock,
+    done_event: EventWithError,
+) -> None:
+    """Set the state as Running on the hardware.
+
+    Args:
+        config: The program's configuration.
+        sock: the socket instance.
+        sock_lock: the lock to acquire when using the socket instance.
+        done_event: The event to call set() on when complete
+
+    """
+    try:
+        with sock_lock:
+            write_verify(
+                config,
+                sock,
+                address=config.register_map[Registers.RUNNING_REGISTER],
+                data=RunRegister.ETHERNET_OVERRIDE
+                | RunRegister.RUN_SIGNAL_ETH
+                | RunRegister.STREAM_EMPTY_FRAMES,
+                verify=lambda x: x & RunRegister.STATUS_RUNNING != 0,
+            )
+    except Exception as e:
+        HARDWARE_SETPOINT_FAILURES.inc()
+        logger.exception("Failed to set running status: ")
+        done_event.err = e
+        return
+    done_event.set()

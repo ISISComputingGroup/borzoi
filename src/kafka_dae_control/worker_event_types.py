@@ -70,6 +70,8 @@ class HardwareUpdate:
     run_end_gps_time_msb: int
     run_start_gps_time_lsb: int
     run_end_gps_time_lsb: int
+    latest_boot_time_msb: int
+    latest_boot_time_lsb: int
 
 
 @dataclass

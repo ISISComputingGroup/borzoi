@@ -159,3 +159,6 @@ class Data(BaseModel):
         if self.run_end_gps_time_rbv > 0:
             returned = format_timestamp(self.run_end_gps_time_rbv)
         return returned
+
+    latest_boot_time: int = 0
+    """timestamp of the most recent hardware reboot."""

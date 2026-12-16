@@ -36,6 +36,8 @@ class Registers(StrEnum):
     RUN_END_GPS_TIME_MSB = "run_end_gps_time_msb"
     RUN_START_GPS_TIME_LSB = "run_start_gps_time_lsb"
     RUN_END_GPS_TIME_LSB = "run_end_gps_time_lsb"
+    LATEST_BOOT_TIME_MSB_REGISTER = "boot_time_msb"
+    LATEST_BOOT_TIME_LSB_REGISTER = "boot_time_lsb"
 
 
 class FrameSyncSelect(IntEnum):

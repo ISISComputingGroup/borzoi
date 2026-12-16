@@ -39,6 +39,7 @@ from kafka_dae_control.worker_event_handlers import (
     set_current_period,
     set_num_periods,
     set_period_mode,
+    set_running_state,
 )
 from tests.conftest import (
     FRAME_SYNC_DELAY_ADDRESS,
@@ -46,6 +47,7 @@ from tests.conftest import (
     PERIOD_COMP_CURRENT_ADDRESS,
     PERIOD_CONTROL_ADDRESS,
     PERIOD_NUMBER_LIMIT_ADDRESS,
+    RUNNING_REGISTER_ADDRESS,
     VETO_TOGGLE_ADDRESS,
 )
 
@@ -845,3 +847,29 @@ def test_recover_with_no_recent_run_start_raises(data: Data, conf: ControlConfig
             to_pause=False,
             to_recover=True,
         )
+
+
+@patch("kafka_dae_control.worker_event_handlers.write_verify")
+def test_set_running_state_updates_hardware(
+    mock_write_verify: Mock, data: Data, conf: ControlConfig
+):
+    done_event = EventWithError()
+    sock = Mock()
+    sock_lock = MagicMock(spec=RLock())
+    set_running_state(conf, sock, sock_lock, done_event)
+    assert mock_write_verify.call_args[1]["address"] == RUNNING_REGISTER_ADDRESS
+    assert done_event.is_set()
+
+
+@patch("kafka_dae_control.worker_event_handlers.write_verify", side_effect=Exception)
+def test_set_running_state_throws_error(
+    mock_write_verify: Mock, data: Data, conf: ControlConfig, caplog: pytest.LogCaptureFixture
+):
+    done_event = EventWithError()
+    sock = Mock()
+    sock_lock = MagicMock(spec=RLock())
+    set_running_state(conf, sock, sock_lock, done_event)
+    assert mock_write_verify.call_args[1]["address"] == RUNNING_REGISTER_ADDRESS
+    assert done_event.is_set()
+    assert "Failed to set running status:" in caplog.text
+    assert done_event.err is not None

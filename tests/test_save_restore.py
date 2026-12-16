@@ -19,6 +19,9 @@ def test_save_restore_takes_data_and_saves_relevant_fields():
         detector_spectrum_mapping=DetectorSpectraMapping.model_validate(
             [{"det": 101, "spec": 1}, {"det": 102, "spec": 2}]
         ),
+        latest_boot_time=10011001,
+        num_periods_rbv=3,
+        current_period_rbv=2,
     )
 
     m = MagicMock(spec=Path)
@@ -70,6 +73,13 @@ def test_save_restore_takes_data_and_saves_relevant_fields():
             1,
         ],
         "detector_spectrum_mapping": [{"det": 101, "spec": 1}, {"det": 102, "spec": 2}],
+        "latest_boot_time": 10011001,
+        "frame_sync_select_rbv": -1,
+        "frame_sync_delay_rbv": 0,
+        "period_mode_rbv": -1,
+        "num_periods_rbv": 3,
+        "current_period_rbv": 2,
+        "running": False,
     }
 
 
@@ -82,6 +92,8 @@ def test_save_restore_loads_data_then_can_be_used_for_constructing_dataclass():
           "job_id": "e1bf4e61-9e3d-418b-988d-b50c63056ef8",
           "run_number": 1,
           "running": false,
+          "num_periods_rbv": 3,
+          "current_period_rbv":2,
           "vetoes": [0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,1],
           "detector_spectrum_mapping": [{"det": 101, "spec": 1}, {"det": 102, "spec": 2}]
         }"""
@@ -131,6 +143,8 @@ def test_save_restore_loads_data_then_can_be_used_for_constructing_dataclass():
         {"det": 101, "spec": 1},
         {"det": 102, "spec": 2},
     ]
+    assert d.num_periods_rbv == 3
+    assert d.current_period_rbv == 2
 
 
 def test_save_restore_file_not_found_defaults_correct():

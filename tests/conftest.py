@@ -43,6 +43,8 @@ def conf() -> ControlConfig:
         Registers.RUN_END_GPS_TIME_MSB: RUN_END_GPS_TIME_MSB,
         Registers.RUN_START_GPS_TIME_LSB: RUN_START_GPS_TIME_LSB,
         Registers.RUN_END_GPS_TIME_LSB: RUN_END_GPS_TIME_LSB,
+        Registers.LATEST_BOOT_TIME_MSB_REGISTER: LATEST_BOOT_TIME_MSB,
+        Registers.LATEST_BOOT_TIME_LSB_REGISTER: LATEST_BOOT_TIME_LSB,
     }
     return cc
 
@@ -60,6 +62,8 @@ RUN_START_GPS_TIME_MSB = (24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0
 RUN_END_GPS_TIME_MSB = 0
 RUN_START_GPS_TIME_LSB = (24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0
 RUN_END_GPS_TIME_LSB = 0
+LATEST_BOOT_TIME_MSB = (24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0
+LATEST_BOOT_TIME_LSB = 0
 
 
 @pytest.fixture

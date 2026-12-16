@@ -1,6 +1,6 @@
 # pyright: ignore
 from queue import PriorityQueue
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import numpy as np
 import pytest
@@ -8,6 +8,7 @@ import pytest
 from kafka_dae_control.config import ControlConfig
 from kafka_dae_control.data import Data, DetectorSpectraMapping
 from kafka_dae_control.defaults import NUM_VETOES, FrameSyncSelect, PeriodMode
+from kafka_dae_control.gps_time import gps_words_to_nanoseconds_since_epoch
 from kafka_dae_control.process_worker_event import process_worker_event
 from kafka_dae_control.queue_utils import QueueItem
 from kafka_dae_control.worker_event_types import (
@@ -158,6 +159,8 @@ def test_exception_thrown_in_handler_logs(
 def test_hardware_update_event_sets_data(conf: ControlConfig, data: Data):
     data.running = False
     data.last_hardware_update_ok = False
+    data.num_periods_rbv = 11
+    data.latest_boot_time = gps_words_to_nanoseconds_since_epoch(1001100110011001, 1001100010010000)
 
     process_worker_event(
         PriorityQueue[QueueItem](),
@@ -174,13 +177,15 @@ def test_hardware_update_event_sets_data(conf: ControlConfig, data: Data):
                 run_end_gps_time_msb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
                 run_start_gps_time_lsb=0,
                 run_end_gps_time_lsb=0,
+                latest_boot_time_msb=1001100110011001,
+                latest_boot_time_lsb=1001100010010000,
             )
         ),
         conf,
         data,
         Mock(),
         Mock(),
-        Mock(),
+        MagicMock(),
     )
     assert data.running
     assert data.frame_sync_select_rbv == FrameSyncSelect.INTERNAL_TEST_CLOCK
@@ -351,3 +356,271 @@ def test_handle_det_spec_mapping_change_sets_data_then_saves_file(
     )
     assert mock_save_file.called
     assert data.detector_spectrum_mapping.model_dump() == expected
+
+
+def test_hardware_reboot_resets_data_when_ahead(conf: ControlConfig, data: Data):
+    data.running = False
+    data.last_hardware_update_ok = False
+    data.num_periods_rbv = 11
+    data.latest_boot_time = 1001100110011001
+
+    process_worker_event(
+        PriorityQueue[QueueItem](),
+        HardwareUpdateEvent(
+            value=HardwareUpdate(
+                hw_running=True,
+                frame_sync_select=FrameSyncSelect.INTERNAL_TEST_CLOCK,
+                hard_vetoes=0b10001,
+                period_comp_current=12,
+                period_number_limit=13,
+                period_mode=PeriodMode.COMPUTER,
+                frame_sync_delay=123456,
+                latest_boot_time_msb=1001100010010000,
+                latest_boot_time_lsb=1001100010010000,
+                run_start_gps_time_msb=(24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0,
+                run_end_gps_time_msb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
+                run_start_gps_time_lsb=0,
+                run_end_gps_time_lsb=0,
+            )
+        ),
+        conf,
+        data,
+        Mock(),
+        Mock(),
+        Mock(),
+    )
+    assert not data.running
+    assert data.num_periods_rbv == 11
+
+
+def test_hardware_reboot_resets_data_when_behind(conf: ControlConfig, data: Data):
+    data.running = False
+    data.last_hardware_update_ok = False
+    data.num_periods_rbv = 11
+    data.latest_boot_time = 1001100110011
+
+    process_worker_event(
+        PriorityQueue[QueueItem](),
+        HardwareUpdateEvent(
+            value=HardwareUpdate(
+                hw_running=True,
+                frame_sync_select=FrameSyncSelect.INTERNAL_TEST_CLOCK,
+                hard_vetoes=0b10001,
+                period_comp_current=12,
+                period_number_limit=13,
+                period_mode=PeriodMode.COMPUTER,
+                frame_sync_delay=123456,
+                latest_boot_time_msb=1001100010010000,
+                latest_boot_time_lsb=1001100010010000,
+                run_start_gps_time_msb=(24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0,
+                run_end_gps_time_msb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
+                run_start_gps_time_lsb=0,
+                run_end_gps_time_lsb=0,
+            )
+        ),
+        conf,
+        data,
+        Mock(),
+        Mock(),
+        Mock(),
+    )
+    assert not data.running
+    assert data.num_periods_rbv == 11
+
+
+def test_when_boot_time_mismatch_then_hardware_reset_update_event_sets_data(
+    conf: ControlConfig, data: Data
+):
+    data.running = True
+    data.last_hardware_update_ok = False
+    data.num_periods_rbv = 11
+    data.latest_boot_time = gps_words_to_nanoseconds_since_epoch(1001100110011001, 1001100110011001)
+
+    with (
+        patch("kafka_dae_control.process_worker_event.set_period_mode") as mock_set_period_mode,
+        patch("kafka_dae_control.process_worker_event.set_num_periods") as mock_set_num_periods,
+        patch(
+            "kafka_dae_control.process_worker_event.set_current_period"
+        ) as mock_set_current_period,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_frame_sync_sp_change"
+        ) as mock_handle_frame_sync_sp_change,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_frame_sync_delay_setpoint_change"
+        ) as mock_handle_frame_sync_delay_setpoint_change,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_vetoes_change"
+        ) as mock_handle_vetoes_change,
+        patch("kafka_dae_control.process_worker_event.set_running_state") as mock_set_running_state,
+        patch("kafka_dae_control.process_worker_event.save_file") as mock_save_file,
+    ):
+        process_worker_event(
+            PriorityQueue[QueueItem](),
+            HardwareUpdateEvent(
+                value=HardwareUpdate(
+                    hw_running=True,
+                    frame_sync_select=FrameSyncSelect.INTERNAL_TEST_CLOCK,
+                    hard_vetoes=0b10001,
+                    period_comp_current=12,
+                    period_number_limit=13,
+                    period_mode=PeriodMode.COMPUTER,
+                    frame_sync_delay=123456,
+                    run_start_gps_time_msb=(24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0,
+                    run_end_gps_time_msb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
+                    run_start_gps_time_lsb=0,
+                    run_end_gps_time_lsb=0,
+                    latest_boot_time_msb=1001100110011001,
+                    latest_boot_time_lsb=1001100010010000,
+                )
+            ),
+            conf,
+            data,
+            Mock(),
+            Mock(),
+            MagicMock(),
+        )
+    # Assert that setters to various config are called.
+    assert mock_set_period_mode.called
+    assert mock_set_num_periods.called
+    assert mock_set_current_period.called
+    assert mock_handle_frame_sync_sp_change.called
+    assert mock_handle_frame_sync_delay_setpoint_change.called
+    assert mock_handle_vetoes_change.called
+    assert mock_set_running_state.called
+    assert mock_save_file.called
+    assert data.running
+    assert data.latest_boot_time == gps_words_to_nanoseconds_since_epoch(
+        1001100110011001, 1001100010010000
+    )
+
+
+def test_when_hw_boot_time_missing_then_hardware_reset_update_event_does_not_save_file(
+    conf: ControlConfig, data: Data
+):
+    data.running = True
+    data.last_hardware_update_ok = False
+    data.num_periods_rbv = 11
+    data.latest_boot_time = gps_words_to_nanoseconds_since_epoch(1001100110011001, 1001100110011001)
+
+    with (
+        patch("kafka_dae_control.process_worker_event.set_period_mode") as mock_set_period_mode,
+        patch("kafka_dae_control.process_worker_event.set_num_periods") as mock_set_num_periods,
+        patch(
+            "kafka_dae_control.process_worker_event.set_current_period"
+        ) as mock_set_current_period,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_frame_sync_sp_change"
+        ) as mock_handle_frame_sync_sp_change,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_frame_sync_delay_setpoint_change"
+        ) as mock_handle_frame_sync_delay_setpoint_change,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_vetoes_change"
+        ) as mock_handle_vetoes_change,
+        patch("kafka_dae_control.process_worker_event.set_running_state") as mock_set_running_state,
+        patch("kafka_dae_control.process_worker_event.save_file") as mock_save_file,
+    ):
+        process_worker_event(
+            PriorityQueue[QueueItem](),
+            HardwareUpdateEvent(
+                value=HardwareUpdate(
+                    hw_running=True,
+                    frame_sync_select=FrameSyncSelect.INTERNAL_TEST_CLOCK,
+                    hard_vetoes=0b10001,
+                    period_comp_current=12,
+                    period_number_limit=13,
+                    period_mode=PeriodMode.COMPUTER,
+                    frame_sync_delay=123456,
+                    run_start_gps_time_msb=(24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0,
+                    run_end_gps_time_msb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
+                    run_start_gps_time_lsb=0,
+                    run_end_gps_time_lsb=0,
+                    latest_boot_time_msb=0,
+                    latest_boot_time_lsb=0,
+                )
+            ),
+            conf,
+            data,
+            Mock(),
+            Mock(),
+            MagicMock(),
+        )
+    # Assert that setters to various config are called.
+    assert mock_set_period_mode.called
+    assert mock_set_num_periods.called
+    assert mock_set_current_period.called
+    assert mock_handle_frame_sync_sp_change.called
+    assert mock_handle_frame_sync_delay_setpoint_change.called
+    assert mock_handle_vetoes_change.called
+    assert mock_set_running_state.called
+    mock_save_file.assert_not_called()
+    assert data.running
+    assert data.latest_boot_time == gps_words_to_nanoseconds_since_epoch(
+        1001100110011001, 1001100110011001
+    )
+
+
+def test_when_hw_boot_time_resets_but_not_running_running_state_not_changed(
+    conf: ControlConfig, data: Data
+):
+    data.running = False
+    data.last_hardware_update_ok = False
+    data.num_periods_rbv = 11
+    data.latest_boot_time = gps_words_to_nanoseconds_since_epoch(1001100110011001, 1001100010010000)
+
+    with (
+        patch("kafka_dae_control.process_worker_event.set_period_mode") as mock_set_period_mode,
+        patch("kafka_dae_control.process_worker_event.set_num_periods") as mock_set_num_periods,
+        patch(
+            "kafka_dae_control.process_worker_event.set_current_period"
+        ) as mock_set_current_period,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_frame_sync_sp_change"
+        ) as mock_handle_frame_sync_sp_change,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_frame_sync_delay_setpoint_change"
+        ) as mock_handle_frame_sync_delay_setpoint_change,
+        patch(
+            "kafka_dae_control.process_worker_event.handle_vetoes_change"
+        ) as mock_handle_vetoes_change,
+        patch("kafka_dae_control.process_worker_event.set_running_state") as mock_set_running_state,
+        patch("kafka_dae_control.process_worker_event.save_file") as mock_save_file,
+    ):
+        process_worker_event(
+            PriorityQueue[QueueItem](),
+            HardwareUpdateEvent(
+                value=HardwareUpdate(
+                    hw_running=False,
+                    frame_sync_select=FrameSyncSelect.INTERNAL_TEST_CLOCK,
+                    hard_vetoes=0b10001,
+                    period_comp_current=12,
+                    period_number_limit=13,
+                    period_mode=PeriodMode.COMPUTER,
+                    frame_sync_delay=123456,
+                    run_start_gps_time_msb=(24 << 24) | (60 << 15) | (2 << 10) | (0 << 4) | 0,
+                    run_end_gps_time_msb=(24 << 24) | (60 << 15) | (0 << 10) | (0 << 4) | 0,
+                    run_start_gps_time_lsb=0,
+                    run_end_gps_time_lsb=0,
+                    latest_boot_time_msb=1001100110011001,
+                    latest_boot_time_lsb=1001100110011001,
+                )
+            ),
+            conf,
+            data,
+            Mock(),
+            Mock(),
+            MagicMock(),
+        )
+    # Assert that setters to various config are called.
+    assert mock_set_period_mode.called
+    assert mock_set_num_periods.called
+    assert mock_set_current_period.called
+    assert mock_handle_frame_sync_sp_change.called
+    assert mock_handle_frame_sync_delay_setpoint_change.called
+    assert mock_handle_vetoes_change.called
+    mock_set_running_state.assert_not_called()
+    assert mock_save_file.called
+    assert not data.running
+    assert data.latest_boot_time == gps_words_to_nanoseconds_since_epoch(
+        1001100110011001, 1001100110011001
+    )

@@ -165,6 +165,10 @@ class StaticPVs:
             initial={"value": data.run_end_gps_time_str_rbv},
         )
 
+        self.latest_boot_time = SharedPV(
+            nt=NTScalar("L", display=True, form=True), initial={"value": data.latest_boot_time}
+        )
+
         @self.begin_run_ex.put  # pragma: no cover
         def begin_run_ex_put(pv: SharedPV, op: ServerOperation) -> None:
             value = op.value()
@@ -475,6 +479,7 @@ class StaticPVs:
         self.run_end_gps_time.post(data.run_end_gps_time_rbv, **kwargs)
         self.run_start_gps_time_str.post(data.run_start_gps_time_str_rbv, **kwargs)
         self.run_end_gps_time_str.post(data.run_end_gps_time_str_rbv, **kwargs)
+        self.latest_boot_time.post(data.latest_boot_time, **kwargs)
 
 
 def static_pv_provider(
@@ -509,7 +514,7 @@ def static_pv_provider(
     static_provider.add(f"{pv_prefix}VETO:NAMES", static_pvs.veto_names_array)
     static_provider.add(f"{pv_prefix}VETO:SP", static_pvs.vetoes)
     static_provider.add(f"{pv_prefix}VETO:HARD", static_pvs.hard_vetoes_rbv)
-    static_provider.add(f"{pv_prefix}NUMPERIODS:MAX", static_pvs.num_periods_sp)
+    static_provider.add(f"{pv_prefix}NUMPERIODS:MAX", static_pvs.num_periods_rbv)
     static_provider.add(f"{pv_prefix}NUMPERIODS:SP", static_pvs.num_periods_sp)
     static_provider.add(f"{pv_prefix}NUMPERIODS", static_pvs.num_periods_rbv)
     static_provider.add(f"{pv_prefix}PERIOD", static_pvs.period_rbv)
@@ -523,4 +528,6 @@ def static_pv_provider(
     static_provider.add(f"{pv_prefix}RUN_END_GPS_TIME", static_pvs.run_end_gps_time)
     static_provider.add(f"{pv_prefix}RUN_START_GPS_TIME_STR", static_pvs.run_start_gps_time_str)
     static_provider.add(f"{pv_prefix}RUN_END_GPS_TIME_STR", static_pvs.run_end_gps_time_str)
+    static_provider.add(f"{pv_prefix}LATEST_BOOT_TIME", static_pvs.latest_boot_time)
+
     return static_pvs, static_provider

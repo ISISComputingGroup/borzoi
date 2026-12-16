@@ -5,11 +5,13 @@ import socket
 import threading
 from queue import PriorityQueue
 
+import numpy as np
 from confluent_kafka import Producer
 
 from kafka_dae_control.comms import set_board_response_ip
 from kafka_dae_control.config import ControlConfig
 from kafka_dae_control.data import Data
+from kafka_dae_control.event_with_error import EventWithError
 from kafka_dae_control.gps_time import gps_words_to_nanoseconds_since_epoch
 from kafka_dae_control.metrics import (
     UNHANDLED_WORKER_EVENT_FAILURES,
@@ -27,6 +29,7 @@ from kafka_dae_control.worker_event_handlers import (
     set_current_period,
     set_num_periods,
     set_period_mode,
+    set_running_state,
 )
 from kafka_dae_control.worker_event_types import (
     BeginEvent,
@@ -37,6 +40,7 @@ from kafka_dae_control.worker_event_types import (
     EndEvent,
     FrameSyncDelaySetpointEvent,
     FrameSyncSelectChangeEvent,
+    HardwareUpdate,
     HardwareUpdateEvent,
     HardwareUpdateFailedEvent,
     NumberOfPeriodsSetEvent,
@@ -79,20 +83,27 @@ def process_worker_event(  # ruff:ignore[too-many-positional-arguments, too-many
     try:
         match worker_event:
             case HardwareUpdateEvent(value=value):
-                data.running = value.hw_running
-                data.frame_sync_select_rbv = value.frame_sync_select
-                data.hard_vetoes_rbv = value.hard_vetoes
-                data.num_periods_rbv = value.period_number_limit
-                data.current_period_rbv = value.period_comp_current + 1
-                data.period_mode_rbv = value.period_mode
-                data.frame_sync_delay_rbv = value.frame_sync_delay
-                data.last_hardware_update_ok = True
-                data.run_start_gps_time_rbv = gps_words_to_nanoseconds_since_epoch(
-                    value.run_start_gps_time_msb, value.run_start_gps_time_lsb
-                )
-                data.run_end_gps_time_rbv = gps_words_to_nanoseconds_since_epoch(
-                    value.run_end_gps_time_msb, value.run_end_gps_time_lsb
-                )
+                # Check if there is a reboot of the hardware and if needed, reset
+                # h/w with the values stored in the save file
+                with sock_lock:
+                    reset = check_reboot_resend_settings(
+                        config, data, producer, sock, sock_lock, value
+                    )
+                if not reset:
+                    data.running = value.hw_running
+                    data.frame_sync_select_rbv = value.frame_sync_select
+                    data.hard_vetoes_rbv = value.hard_vetoes
+                    data.num_periods_rbv = value.period_number_limit
+                    data.current_period_rbv = value.period_comp_current + 1
+                    data.period_mode_rbv = value.period_mode
+                    data.frame_sync_delay_rbv = value.frame_sync_delay
+                    data.last_hardware_update_ok = True
+                    data.run_start_gps_time_rbv = gps_words_to_nanoseconds_since_epoch(
+                        value.run_start_gps_time_msb, value.run_start_gps_time_lsb
+                    )
+                    data.run_end_gps_time_rbv = gps_words_to_nanoseconds_since_epoch(
+                        value.run_end_gps_time_msb, value.run_end_gps_time_lsb
+                    )
 
             case HardwareUpdateFailedEvent():
                 data.last_hardware_update_ok = False
@@ -142,3 +153,104 @@ def process_worker_event(  # ruff:ignore[too-many-positional-arguments, too-many
     except Exception:
         UNHANDLED_WORKER_EVENT_FAILURES.inc()
         logger.exception("Unhandled exception in handler thread: ")
+
+
+def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, too-many-arguments]
+    config: ControlConfig,
+    data: Data,
+    producer: Producer,
+    sock: socket.SocketType,
+    sock_lock: threading.RLock,
+    value: HardwareUpdate,
+) -> bool:
+    """Reset config values in case of hardware update event.
+
+    This checks whether the h/w booted and then resets the saved values back onto the hardware.
+
+    Args:
+        config: the program's configuration options
+        data: the data class containing the program's state
+        producer: the Kafka producer
+        sock: the socket instance
+        sock_lock: the lock to use when using the socket instance
+        value: the hardware update event
+
+    Returns: reset was required or not.
+
+    """
+    hardware_boot_time = gps_words_to_nanoseconds_since_epoch(
+        value.latest_boot_time_msb, value.latest_boot_time_lsb
+    )
+    logger.debug(
+        "Hardware Boot Time: %s, Data File Boot Time: %s",
+        hardware_boot_time,
+        data.latest_boot_time,
+    )
+    reset = False
+    if data.latest_boot_time not in {0, hardware_boot_time}:
+        reset = True
+        logger.warning("Hardware reset required")
+        if data.latest_boot_time > hardware_boot_time:
+            logger.warning("Boot time seems to have gone backwards. Restoring from saved values.")
+
+        set_period_mode(
+            data.period_mode_rbv,
+            config,
+            data,
+            sock,
+            sock_lock,
+            done_event=EventWithError(),
+        )
+        set_num_periods(
+            data.num_periods_rbv,
+            config,
+            data,
+            sock,
+            sock_lock,
+            done_event=EventWithError(),
+        )
+        set_current_period(
+            data.current_period_rbv,
+            config,
+            data,
+            sock,
+            sock_lock,
+            done_event=EventWithError(),
+        )
+        handle_frame_sync_sp_change(
+            data.frame_sync_select_rbv,
+            config,
+            data,
+            sock,
+            sock_lock,
+            done_event=EventWithError(),
+        )
+        handle_frame_sync_delay_setpoint_change(
+            data.frame_sync_delay_rbv,
+            config,
+            data,
+            sock,
+            sock_lock,
+            done_event=EventWithError(),
+        )
+        handle_vetoes_change(
+            np.asarray(data.vetoes, dtype=np.uint8),
+            config=config,
+            data=data,
+            producer=producer,
+            sock=sock,
+            sock_lock=sock_lock,
+            done_event=EventWithError(),
+        )
+        if data.running:
+            set_running_state(
+                config=config,
+                sock=sock,
+                sock_lock=sock_lock,
+                done_event=EventWithError(),
+            )
+
+    if 0 < hardware_boot_time != data.latest_boot_time:
+        data.latest_boot_time = hardware_boot_time
+        save_file(data, state_file=config.state_file)
+    return reset

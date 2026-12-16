@@ -73,7 +73,7 @@ def hardware_poll_thread(
         sleep(config.poll_interval_s)
 
 
-def poll_hardware(
+def poll_hardware(  # ruff:ignore[too-many-locals]
     config: ControlConfig,
     queue: PriorityQueue[QueueItem],
     sock: socket.SocketType,
@@ -129,6 +129,9 @@ def poll_hardware(
             run_start_gps_time_lsb_readback = _read(Registers.RUN_START_GPS_TIME_LSB)
             run_end_gps_time_lsb_readback = _read(Registers.RUN_END_GPS_TIME_LSB)
 
+            latest_boot_time_msb_rbv = _read(Registers.LATEST_BOOT_TIME_MSB_REGISTER)
+            latest_boot_time_lsb_rbv = _read(Registers.LATEST_BOOT_TIME_LSB_REGISTER)
+
             period_mode_isolated = period_control_readback & ~int(
                 PeriodControlFlags.END_RUN_AT_END_OF_PERIOD_SEQUENCE
                 | PeriodControlFlags.END_RUN_AFTER_LAST_PERIOD_SEQUENCE
@@ -153,6 +156,8 @@ def poll_hardware(
             run_end_gps_time_msb=run_end_gps_time_msb_readback,
             run_start_gps_time_lsb=run_start_gps_time_lsb_readback,
             run_end_gps_time_lsb=run_end_gps_time_lsb_readback,
+            latest_boot_time_msb=latest_boot_time_msb_rbv,
+            latest_boot_time_lsb=latest_boot_time_lsb_rbv,
         )
         logger.debug("Hardware update: %s", h)
         queue.put(QueueItem(hardware_update_queue_priority, HardwareUpdateEvent(h)))
