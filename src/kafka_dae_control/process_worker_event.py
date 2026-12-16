@@ -186,7 +186,7 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
         data.latest_boot_time,
     )
     reset = False
-    if data.latest_boot_time != 0 and hardware_boot_time != data.latest_boot_time:
+    if data.latest_boot_time not in (0, hardware_boot_time):
         reset = True
         logger.warning("Hardware reset required")
         if data.latest_boot_time > hardware_boot_time:
