@@ -175,6 +175,7 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
         sock_lock: the lock to use when using the socket instance
         value: the hardware update event
 
+    Returns: reset was required or not.
     """
     hardware_boot_time = gps_words_to_nanoseconds_since_epoch(
         value.latest_boot_time_msb, value.latest_boot_time_lsb
@@ -185,11 +186,9 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
         data.latest_boot_time,
     )
     reset = False
-    if data.latest_boot_time != 0 and (
-        hardware_boot_time == 0 or (hardware_boot_time not in {0, data.latest_boot_time})
-    ):
+    if data.latest_boot_time != 0 and hardware_boot_time != data.latest_boot_time:
         reset = True
-        logger.debug("Hardware reset required")
+        logger.warning("Hardware reset required")
         if data.latest_boot_time > hardware_boot_time:
             logger.warning("Boot time seems to have gone backwards. Restoring from saved values.")
 
