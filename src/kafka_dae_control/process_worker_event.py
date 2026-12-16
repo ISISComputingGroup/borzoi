@@ -168,7 +168,6 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
     This checks whether the h/w booted and then resets the saved values back onto the hardware.
 
     Args:
-
         config: the program's configuration options
         data: the data class containing the program's state
         producer: the Kafka producer
@@ -177,6 +176,7 @@ def check_reboot_resend_settings(  # ruff:ignore[too-many-positional-arguments, 
         value: the hardware update event
 
     Returns: reset was required or not.
+
     """
     hardware_boot_time = gps_words_to_nanoseconds_since_epoch(
         value.latest_boot_time_msb, value.latest_boot_time_lsb
