@@ -1,0 +1,28 @@
+name: Sync nexus_structure schema
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir -p tests/schemas
+          curl -fsSL \
+            https://raw.githubusercontent.com/ISISComputingGroup/kafka_file_writer/main/schemas/nexus_structure.schema.json \
+            -o tests/schemas/nexus_structure.schema.json
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/sync-nexus-structure-schema
+          title: "Update nexus_structure.schema.json"
+          commit-message: "Update nexus_structure.schema.json"
+          labels: Semver-Ignore
+          delete-branch: true
